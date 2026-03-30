@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bienestar diario PRO</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d7e0ea;
+      --primary: #2563eb;
+      --primary-2: #1d4ed8;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --ok-text: #065f46;
+      --warn-bg: #fff7ed;
+      --warn-border: #fdba74;
+      --warn-text: #9a3412;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+      --bad-text: #991b1b;
+      --neutral-bg: #f8fafc;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #f7f9fc 0%, #eef3f9 100%);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    h1, h2, h3 { margin: 0 0 12px; }
+    p { margin: 6px 0; }
+    .muted { color: var(--muted); }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn, button, select, input, textarea { font: inherit; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    .stats-grid, .summary-grid, .mini-grid {
+      display: grid;
+      gap: 12px;
+    }
+    .stats-grid { grid-template-columns: repeat(4, 1fr); }
+    .summary-grid { grid-template-columns: repeat(3, 1fr); }
+    .mini-grid { grid-template-columns: repeat(2, 1fr); }
+    .metric {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background: var(--neutral-bg);
+    }
+    .metric .label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .metric .value {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .metric .sub {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .field { margin-bottom: 14px; }
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+    input[type="date"],
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fff;
+      transition: border-color .2s, background .2s, box-shadow .2s;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    input.good, select.good, textarea.good {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+    input.warn, select.warn, textarea.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+    input.bad, select.bad, textarea.bad {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+      color: var(--bad-text);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+    button.secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+    .status {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--ok-text);
+      min-height: 18px;
+    }
+    .hidden { display: none; }
+    .mini, .insight-box, .entry {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      background: #fff;
+    }
+    .list { display: grid; gap: 10px; }
+    .entry strong { display: block; margin-bottom: 6px; }
+    .small { font-size: 13px; }
+    .streak {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1e40af;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .insight-line {
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: var(--neutral-bg);
+      border: 1px solid var(--border);
+    }
+    .bar-wrap {
+      display: grid;
+      gap: 8px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 120px 1fr 40px;
+      gap: 10px;
+      align-items: center;
+    }
+    .bar {
+      height: 10px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+    }
+    .bar > span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, #60a5fa, #2563eb);
+      border-radius: 999px;
+    }
+    .quick-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .pill {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .pill.good { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .pill.bad { background: var(--bad-bg); color: var(--bad-text); border-color: var(--bad-border); }
+    @media (max-width: 860px) {
+      .top-grid, .row, .summary-grid, .mini-grid, .tabs, .stats-grid { grid-template-columns: 1fr; }
+      .bar-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="top-grid">
+        <div>
+          <h1>Bienestar diario PRO</h1>
+          <p class="muted">Registro rápido, edición de días anteriores, señales visuales e insights automáticos para detectar qué te ayuda de verdad.</p>
+          <div class="quick-actions">
+            <span class="streak" id="rachaTexto">Racha sin datos</span>
+            <span class="pill" id="pillSueno">Sueño: —</span>
+            <span class="pill" id="pillAlcohol">Alcohol: —</span>
+            <span class="pill" id="pillMovimiento">Movimiento: —</span>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="metric">
+            <div class="label">Promedio energía</div>
+            <div class="value" id="heroEnergia">—</div>
+            <div class="sub">Últimos 7 días</div>
+          </div>
+          <div class="metric">
+            <div class="label">Promedio ánimo</div>
+            <div class="value" id="heroAnimo">—</div>
+            <div class="sub">Últimos 7 días</div>
+          </div>
+          <div class="metric">
+            <div class="label">Promedio bienestar</div>
+            <div class="value" id="heroBienestar">—</div>
+            <div class="sub">Últimos 7 días</div>
+          </div>
+          <div class="metric">
+            <div class="label">Días registrados</div>
+            <div class="value" id="heroDias">0</div>
+            <div class="sub">Histórico total</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="hoy">Hoy / Registro</button>
+      <button class="tab-btn" data-tab="panel">Panel</button>
+      <button class="tab-btn" data-tab="resumen">Resumen</button>
+      <button class="tab-btn" data-tab="historial">Historial</button>
+    </div>
+
+    <section id="tab-hoy" class="tab-section">
+      <div class="card">
+        <div class="row">
+          <div class="field">
+            <label for="fecha">Fecha</label>
+            <input id="fecha" type="date" />
+          </div>
+          <div class="field">
+            <label for="alcohol">Alcohol</label>
+            <select id="alcohol">
+              <option value="">Seleccionar</option>
+              <option value="No">No</option>
+              <option value="Sí">Sí</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="movi">¿Me moví?</label>
+            <select id="movi">
+              <option value="">Seleccionar</option>
+              <option value="Sí">Sí</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="suenoBien">¿Dormí correctamente?</label>
+            <select id="suenoBien">
+              <option value="">Seleccionar</option>
+              <option value="Sí">Sí</option>
+              <option value="Más o menos">Más o menos</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="gratitud">¿Hice rutina de gratitud?</label>
+            <select id="gratitud">
+              <option value="">Seleccionar</option>
+              <option value="Sí">Sí</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="medite">¿Medité?</label>
+            <select id="medite">
+              <option value="">Seleccionar</option>
+              <option value="Sí">Sí</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="energia">Energía (1 a 5)</label>
+            <input id="energia" type="number" min="1" max="5" />
+          </div>
+          <div class="field">
+            <label for="animo">Ánimo (1 a 5)</label>
+            <input id="animo" type="number" min="1" max="5" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="bienestar">Bienestar general (1 a 5)</label>
+          <input id="bienestar" type="number" min="1" max="5" />
+        </div>
+
+        <div class="field">
+          <label for="rutinas">Rutinas o tareas del día</label>
+          <textarea id="rutinas" placeholder="Ej.: caminar 20 min, movilidad, agua, lectura..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="evaluacion">Evaluación / notas</label>
+          <textarea id="evaluacion" placeholder="¿Cómo estuvo el día? ¿Qué mejoró? ¿Qué ajustar?"></textarea>
+        </div>
+
+        <div class="actions">
+          <button id="btnGuardar">💾 Guardar</button>
+          <button id="btnHoy" class="secondary">Ir a hoy</button>
+          <button id="btnNuevo" class="secondary">Limpiar formulario</button>
+          <button id="btnExportar" class="secondary">Exportar respaldo</button>
+          <button id="btnImportar" class="secondary">Importar respaldo</button>
+          <button id="btnBorrar" class="warn">Borrar este día</button>
+        </div>
+        <input id="importFile" type="file" accept="application/json" class="hidden" />
+        <div id="status" class="status"></div>
+      </div>
+    </section>
+
+    <section id="tab-panel" class="tab-section hidden">
+      <div class="card">
+        <h2>Panel rápido</h2>
+        <div class="summary-grid">
+          <div class="mini">
+            <h3>Últimos 7 días</h3>
+            <div class="bar-wrap" id="barrasSemana"></div>
+          </div>
+          <div class="mini">
+            <h3>Hábitos</h3>
+            <div class="bar-wrap" id="barrasHabitos"></div>
+          </div>
+          <div class="mini">
+            <h3>Lectura rápida</h3>
+            <div id="lecturaRapida" class="small muted">Sin datos aún.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Insights automáticos</h2>
+        <div id="insightsLista" class="insight-box small">Aún no hay suficientes datos para sacar conclusiones.</div>
+      </div>
+    </section>
+
+    <section id="tab-resumen" class="tab-section hidden">
+      <div class="card">
+        <h2>Resumen</h2>
+        <div class="summary-grid">
+          <div class="mini">
+            <h3>Promedios últimos 14 días</h3>
+            <p id="promedios" class="small">Sin datos aún.</p>
+          </div>
+          <div class="mini">
+            <h3>Cumplimiento</h3>
+            <p id="cumplimiento" class="small">Sin datos aún.</p>
+          </div>
+          <div class="mini">
+            <h3>Señales principales</h3>
+            <p id="senalesPrincipales" class="small">Sin datos aún.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-historial" class="tab-section hidden">
+      <div class="card">
+        <h2>Historial</h2>
+        <p class="muted">Toca un registro para cargarlo arriba, editarlo y volver a guardar.</p>
+        <div id="historialLista" class="list"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'bienestar_registros_v3_pro';
+    const LEGACY_KEYS = ['bienestar_registros_v2', 'bienestar_registros_v1'];
+
+    const ids = [
+      'fecha', 'movi', 'suenoBien', 'alcohol', 'gratitud', 'medite',
+      'energia', 'animo', 'bienestar', 'rutinas', 'evaluacion'
+    ];
+
+    const el = {};
+    ids.forEach(id => el[id] = document.getElementById(id));
+
+    const statusEl = document.getElementById('status');
+    const historialLista = document.getElementById('historialLista');
+    const promediosEl = document.getElementById('promedios');
+    const cumplimientoEl = document.getElementById('cumplimiento');
+    const senalesPrincipalesEl = document.getElementById('senalesPrincipales');
+    const heroEnergia = document.getElementById('heroEnergia');
+    const heroAnimo = document.getElementById('heroAnimo');
+    const heroBienestar = document.getElementById('heroBienestar');
+    const heroDias = document.getElementById('heroDias');
+    const barrasSemana = document.getElementById('barrasSemana');
+    const barrasHabitos = document.getElementById('barrasHabitos');
+    const insightsLista = document.getElementById('insightsLista');
+    const lecturaRapida = document.getElementById('lecturaRapida');
+    const rachaTexto = document.getElementById('rachaTexto');
+    const pillSueno = document.getElementById('pillSueno');
+    const pillAlcohol = document.getElementById('pillAlcohol');
+    const pillMovimiento = document.getElementById('pillMovimiento');
+    const importFile = document.getElementById('importFile');
+
+    function hoyISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - offset * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+    function getData() {
+      try {
+        const current = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (current && typeof current === 'object') return current;
+      } catch (e) {}
+      for (const key of LEGACY_KEYS) {
+        try {
+          const legacy = JSON.parse(localStorage.getItem(key));
+          if (legacy && typeof legacy === 'object') {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(legacy));
+            return legacy;
+          }
+        } catch (e) {}
+      }
+      return {};
+    }
+
+    function setData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function leerFormulario() {
+      return {
+        fecha: el.fecha.value,
+        movi: el.movi.value,
+        suenoBien: el.suenoBien.value,
+        alcohol: el.alcohol.value,
+        gratitud: el.gratitud.value,
+        medite: el.medite.value,
+        energia: el.energia.value,
+        animo: el.animo.value,
+        bienestar: el.bienestar.value,
+        rutinas: el.rutinas.value.trim(),
+        evaluacion: el.evaluacion.value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function cargarFormulario(reg) {
+      el.fecha.value = reg.fecha || hoyISO();
+      el.movi.value = reg.movi || '';
+      el.suenoBien.value = reg.suenoBien || '';
+      el.alcohol.value = reg.alcohol || '';
+      el.gratitud.value = reg.gratitud || '';
+      el.medite.value = reg.medite || '';
+      el.energia.value = reg.energia || '';
+      el.animo.value = reg.animo || '';
+      el.bienestar.value = reg.bienestar || '';
+      el.rutinas.value = reg.rutinas || '';
+      el.evaluacion.value = reg.evaluacion || '';
+      aplicarColoresFormulario();
+      actualizarPillsDiaActual();
+    }
+
+    function limpiarFormulario(mantenerFecha = true) {
+      const fechaActual = mantenerFecha ? el.fecha.value || hoyISO() : hoyISO();
+      cargarFormulario({ fecha: fechaActual });
+      setStatus('Formulario limpio.');
+    }
+
+    function setStatus(msg) {
+      statusEl.textContent = msg;
+      clearTimeout(setStatus._t);
+      setStatus._t = setTimeout(() => { statusEl.textContent = ''; }, 2600);
+    }
+
+    function num(v) {
+      const n = Number(v);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function avg(values) {
+      const valid = values.map(num).filter(v => v !== null && v > 0);
+      if (!valid.length) return null;
+      return valid.reduce((a, b) => a + b, 0) / valid.length;
+    }
+
+    function formatAvg(v) {
+      return v === null ? '—' : v.toFixed(1);
+    }
+
+    function sortedDates(data) {
+      return Object.keys(data).sort();
+    }
+
+    function recordsDesc(limit = null) {
+      const data = getData();
+      let fechas = sortedDates(data).reverse();
+      if (limit) fechas = fechas.slice(0, limit);
+      return fechas.map(f => data[f]);
+    }
+
+    function guardarRegistro() {
+      const reg = leerFormulario();
+      if (!reg.fecha) {
+        alert('Elige una fecha antes de guardar.');
+        return;
+      }
+      const data = getData();
+      data[reg.fecha] = reg;
+      setData(data);
+      setStatus('Guardado correctamente ✅');
+      refreshAll();
+    }
+
+    function cargarPorFecha(fecha) {
+      const data = getData();
+      const reg = data[fecha];
+      if (reg) {
+        cargarFormulario(reg);
+        setStatus('Registro cargado para editar.');
+      } else {
+        cargarFormulario({ fecha });
+        setStatus('No había registro para esa fecha.');
+      }
+    }
+
+    function borrarDiaActual() {
+      const fecha = el.fecha.value;
+      if (!fecha) return;
+      const ok = confirm('¿Seguro que quieres borrar el registro de ' + fecha + '?');
+      if (!ok) return;
+      const data = getData();
+      delete data[fecha];
+      setData(data);
+      cargarFormulario({ fecha });
+      refreshAll();
+      setStatus('Registro borrado.');
+    }
+
+    function exportarRespaldo() {
+      const data = getData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'bienestar-respaldo-pro.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      setStatus('Respaldo exportado.');
+    }
+
+    function importarRespaldo(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Formato inválido');
+          const data = getData();
+          const merged = { ...data, ...parsed };
+          setData(merged);
+          refreshAll();
+          setStatus('Respaldo importado correctamente.');
+        } catch (e) {
+          alert('No pude importar ese archivo. Revisa que sea un JSON de respaldo de la app.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function streakSinAlcohol(data) {
+      const fechas = sortedDates(data).reverse();
+      let streak = 0;
+      for (const fecha of fechas) {
+        const a = data[fecha]?.alcohol;
+        if (a === 'No') streak++;
+        else break;
+      }
+      return streak;
+    }
+
+    function renderHero() {
+      const regs7 = recordsDesc(7);
+      const all = recordsDesc();
+      heroEnergia.textContent = formatAvg(avg(regs7.map(r => r.energia)));
+      heroAnimo.textContent = formatAvg(avg(regs7.map(r => r.animo)));
+      heroBienestar.textContent = formatAvg(avg(regs7.map(r => r.bienestar)));
+      heroDias.textContent = String(all.length);
+
+      const data = getData();
+      const streak = streakSinAlcohol(data);
+      rachaTexto.textContent = streak ? `Racha sin alcohol: ${streak} día${streak === 1 ? '' : 's'}` : 'Racha sin alcohol: 0';
+    }
+
+    function countYes(regs, field) { return regs.filter(r => r[field] === 'Sí').length; }
+
+    function renderResumen() {
+      const regs = recordsDesc(14);
+      if (!regs.length) {
+        promediosEl.textContent = 'Sin datos aún.';
+        cumplimientoEl.textContent = 'Sin datos aún.';
+        senalesPrincipalesEl.textContent = 'Sin datos aún.';
+        return;
+      }
+
+      const total = regs.length;
+      promediosEl.innerHTML = `
+        Energía: <strong>${formatAvg(avg(regs.map(r => r.energia)))}</strong><br>
+        Ánimo: <strong>${formatAvg(avg(regs.map(r => r.animo)))}</strong><br>
+        Bienestar: <strong>${formatAvg(avg(regs.map(r => r.bienestar)))}</strong>
+      `;
+
+      cumplimientoEl.innerHTML = `
+        Me moví: <strong>${countYes(regs, 'movi')}/${total}</strong><br>
+        Gratitud: <strong>${countYes(regs, 'gratitud')}/${total}</strong><br>
+        Medité: <strong>${countYes(regs, 'medite')}/${total}</strong><br>
+        Sin alcohol: <strong>${regs.filter(r => r.alcohol === 'No').length}/${total}</strong>
+      `;
+
+      const suenoSi = regs.filter(r => r.suenoBien === 'Sí');
+      const suenoNo = regs.filter(r => r.suenoBien === 'No');
+      const alcoholSi = regs.filter(r => r.alcohol === 'Sí');
+      const alcoholNo = regs.filter(r => r.alcohol === 'No');
+      const moviSi = regs.filter(r => r.movi === 'Sí');
+      const moviNo = regs.filter(r => r.movi === 'No');
+
+      const senales = [];
+      if (suenoSi.length && suenoNo.length) {
+        const delta = avg(suenoSi.map(r => r.energia)) - avg(suenoNo.map(r => r.energia));
+        senales.push(`Dormir bien se asocia a ${delta >= 0 ? '+' : ''}${delta.toFixed(1)} puntos de energía.`);
+      }
+      if (alcoholSi.length && alcoholNo.length) {
+        const delta = avg(alcoholNo.map(r => r.animo)) - avg(alcoholSi.map(r => r.animo));
+        senales.push(`Los días sin alcohol muestran ${delta >= 0 ? '+' : ''}${delta.toFixed(1)} puntos de ánimo.`);
+      }
+      if (moviSi.length && moviNo.length) {
+        const delta = avg(moviSi.map(r => r.bienestar)) - avg(moviNo.map(r => r.bienestar));
+        senales.push(`Moverte se relaciona con ${delta >= 0 ? '+' : ''}${delta.toFixed(1)} puntos de bienestar.`);
+      }
+      senalesPrincipalesEl.innerHTML = senales.length ? senales.join('<br>') : 'Aún no hay suficientes contrastes para detectar señales claras.';
+    }
+
+    function barRow(label, pct, valueText) {
+      return `
+        <div class="bar-row">
+          <div class="small">${label}</div>
+          <div class="bar"><span style="width:${Math.max(0, Math.min(100, pct))}%"></span></div>
+          <div class="small">${valueText}</div>
+        </div>
+      `;
+    }
+
+    function renderPanel() {
+      const regs7 = recordsDesc(7).reverse();
+      if (!regs7.length) {
+        barrasSemana.innerHTML = '<div class="small muted">Sin datos aún.</div>';
+        barrasHabitos.innerHTML = '<div class="small muted">Sin datos aún.</div>';
+        lecturaRapida.textContent = 'Sin datos aún.';
+        return;
+      }
+
+      barrasSemana.innerHTML = regs7.map(r => {
+        const score = avg([r.energia, r.animo, r.bienestar]) || 0;
+        const pct = (score / 5) * 100;
+        return barRow(r.fecha.slice(5), pct, score.toFixed(1));
+      }).join('');
+
+      const total = regs7.length;
+      const movi = countYes(regs7, 'movi') / total * 100;
+      const gratitud = countYes(regs7, 'gratitud') / total * 100;
+      const medite = countYes(regs7, 'medite') / total * 100;
+      const sinAlcohol = regs7.filter(r => r.alcohol === 'No').length / total * 100;
+      barrasHabitos.innerHTML = [
+        barRow('Movimiento', movi, Math.round(movi) + '%'),
+        barRow('Gratitud', gratitud, Math.round(gratitud) + '%'),
+        barRow('Meditación', medite, Math.round(medite) + '%'),
+        barRow('Sin alcohol', sinAlcohol, Math.round(sinAlcohol) + '%')
+      ].join('');
+
+      const ult = regs7[regs7.length - 1];
+      const base = avg(regs7.map(r => avg([r.energia, r.animo, r.bienestar])));
+      const hoyScore = avg([ult.energia, ult.animo, ult.bienestar]);
+      let lectura = `Tu promedio compuesto de la semana va en <strong>${formatAvg(base)}</strong>. `;
+      if (hoyScore !== null) {
+        lectura += hoyScore >= base ? 'El día más reciente viene sobre tu media semanal.' : 'El día más reciente viene bajo tu media semanal.';
+      }
+      lecturaRapida.innerHTML = lectura;
+    }
+
+    function renderInsights() {
+      const regs = recordsDesc(30);
+      if (regs.length < 3) {
+        insightsLista.innerHTML = 'Aún no hay suficientes datos para sacar conclusiones.';
+        return;
+      }
+
+      const lines = [];
+      const suenoSi = regs.filter(r => r.suenoBien === 'Sí');
+      const suenoNo = regs.filter(r => r.suenoBien === 'No');
+      if (suenoSi.length >= 1 && suenoNo.length >= 1) {
+        const d = avg(suenoSi.map(r => r.energia)) - avg(suenoNo.map(r => r.energia));
+        lines.push(`Cuando duermes bien, tu energía promedio cambia ${d >= 0 ? '+' : ''}${d.toFixed(1)} puntos frente a dormir mal.`);
+      }
+      const alcoholSi = regs.filter(r => r.alcohol === 'Sí');
+      const alcoholNo = regs.filter(r => r.alcohol === 'No');
+      if (alcoholSi.length >= 1 && alcoholNo.length >= 1) {
+        const d = avg(alcoholNo.map(r => r.bienestar)) - avg(alcoholSi.map(r => r.bienestar));
+        lines.push(`En tus datos, los días sin alcohol muestran ${d >= 0 ? '+' : ''}${d.toFixed(1)} puntos de bienestar respecto de los días con alcohol.`);
+      }
+      const moviSi = regs.filter(r => r.movi === 'Sí');
+      const moviNo = regs.filter(r => r.movi === 'No');
+      if (moviSi.length >= 1 && moviNo.length >= 1) {
+        const d = avg(moviSi.map(r => r.animo)) - avg(moviNo.map(r => r.animo));
+        lines.push(`Moverte se asocia a ${d >= 0 ? '+' : ''}${d.toFixed(1)} puntos de ánimo.`);
+      }
+      const meditSi = regs.filter(r => r.medite === 'Sí');
+      const meditNo = regs.filter(r => r.medite === 'No');
+      if (meditSi.length >= 1 && meditNo.length >= 1) {
+        const d = avg(meditSi.map(r => r.bienestar)) - avg(meditNo.map(r => r.bienestar));
+        lines.push(`Meditar se asocia a ${d >= 0 ? '+' : ''}${d.toFixed(1)} puntos de bienestar.`);
+      }
+
+      const bestDay = clone(regs)
+        .map(r => ({...r, score: avg([r.energia, r.animo, r.bienestar])}))
+        .filter(r => r.score !== null)
+        .sort((a,b) => b.score - a.score)[0];
+      if (bestDay) {
+        const tags = [];
+        if (bestDay.suenoBien === 'Sí') tags.push('durmió bien');
+        if (bestDay.movi === 'Sí') tags.push('se movió');
+        if (bestDay.alcohol === 'No') tags.push('sin alcohol');
+        if (bestDay.gratitud === 'Sí') tags.push('gratitud');
+        if (bestDay.medite === 'Sí') tags.push('meditación');
+        lines.push(`Tu mejor día registrado fue ${bestDay.fecha} con un puntaje compuesto de ${bestDay.score.toFixed(1)}. Señales de ese día: ${tags.length ? tags.join(', ') : 'sin patrón claro'}.`);
+      }
+
+      insightsLista.innerHTML = lines.length
+        ? lines.map(t => `<div class="insight-line">${t}</div>`).join('')
+        : 'Aún no hay suficientes contrastes para sacar conclusiones.';
+    }
+
+    function renderHistorial() {
+      const data = getData();
+      const fechas = sortedDates(data).reverse();
+      historialLista.innerHTML = '';
+
+      if (!fechas.length) {
+        historialLista.innerHTML = '<div class="entry"><strong>Sin registros todavía</strong><span class="small muted">Guarda tu primer día y aparecerá aquí.</span></div>';
+        return;
+      }
+
+      fechas.forEach(fecha => {
+        const reg = data[fecha];
+        const score = avg([reg.energia, reg.animo, reg.bienestar]);
+        const div = document.createElement('div');
+        div.className = 'entry';
+        div.innerHTML = `
+          <strong>${fecha}</strong>
+          <div class="small">Puntaje del día: ${score === null ? '-' : score.toFixed(1)} | Energía: ${reg.energia || '-'} | Ánimo: ${reg.animo || '-'} | Bienestar: ${reg.bienestar || '-'}</div>
+          <div class="small">Movimiento: ${reg.movi || '-'} | Sueño: ${reg.suenoBien || '-'} | Alcohol: ${reg.alcohol || '-'}</div>
+          <div class="small">${reg.evaluacion ? reg.evaluacion.slice(0, 120) : 'Sin notas'}</div>
+          <div class="actions">
+            <button class="secondary" data-fecha="${fecha}">Abrir / editar</button>
+          </div>
+        `;
+        div.querySelector('button').addEventListener('click', () => {
+          cambiarTab('hoy');
+          cargarPorFecha(fecha);
+        });
+        historialLista.appendChild(div);
+      });
+    }
+
+    function setClassForField(node, cls) {
+      node.classList.remove('good', 'warn', 'bad');
+      if (cls) node.classList.add(cls);
+    }
+
+    function classForScale(v) {
+      const n = num(v);
+      if (n === null) return '';
+      if (n >= 4) return 'good';
+      if (n === 3) return 'warn';
+      return 'bad';
+    }
+
+    function classForYesNo(v, positiveWhenYes = true) {
+      if (!v) return '';
+      if (v === 'Más o menos') return 'warn';
+      if (positiveWhenYes) return v === 'Sí' ? 'good' : 'bad';
+      return v === 'No' ? 'good' : 'bad';
+    }
+
+    function aplicarColoresFormulario() {
+      setClassForField(el.energia, classForScale(el.energia.value));
+      setClassForField(el.animo, classForScale(el.animo.value));
+      setClassForField(el.bienestar, classForScale(el.bienestar.value));
+      setClassForField(el.movi, classForYesNo(el.movi.value, true));
+      setClassForField(el.suenoBien, classForYesNo(el.suenoBien.value, true));
+      setClassForField(el.gratitud, classForYesNo(el.gratitud.value, true));
+      setClassForField(el.medite, classForYesNo(el.medite.value, true));
+      setClassForField(el.alcohol, classForYesNo(el.alcohol.value, false));
+    }
+
+    function setPill(node, label, value, cls='') {
+      node.textContent = `${label}: ${value || '—'}`;
+      node.className = `pill ${cls}`.trim();
+    }
+
+    function actualizarPillsDiaActual() {
+      setPill(pillSueno, 'Sueño', el.suenoBien.value, classForYesNo(el.suenoBien.value, true));
+      setPill(pillAlcohol, 'Alcohol', el.alcohol.value, classForYesNo(el.alcohol.value, false));
+      setPill(pillMovimiento, 'Movimiento', el.movi.value, classForYesNo(el.movi.value, true));
+    }
+
+    function refreshAll() {
+      aplicarColoresFormulario();
+      actualizarPillsDiaActual();
+      renderHero();
+      renderResumen();
+      renderPanel();
+      renderInsights();
+      renderHistorial();
+    }
+
+    function cambiarTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => cambiarTab(btn.dataset.tab));
+    });
+
+    document.getElementById('btnGuardar').addEventListener('click', guardarRegistro);
+    document.getElementById('btnHoy').addEventListener('click', () => cargarPorFecha(hoyISO()));
+    document.getElementById('btnNuevo').addEventListener('click', () => limpiarFormulario(true));
+    document.getElementById('btnExportar').addEventListener('click', exportarRespaldo);
+    document.getElementById('btnImportar').addEventListener('click', () => importFile.click());
+    document.getElementById('btnBorrar').addEventListener('click', borrarDiaActual);
+    importFile.addEventListener('change', (e) => importarRespaldo(e.target.files[0]));
+    el.fecha.addEventListener('change', () => cargarPorFecha(el.fecha.value));
+
+    ['movi','suenoBien','alcohol','gratitud','medite','energia','animo','bienestar'].forEach(id => {
+      el[id].addEventListener('input', () => {
+        aplicarColoresFormulario();
+        actualizarPillsDiaActual();
+      });
+      el[id].addEventListener('change', () => {
+        aplicarColoresFormulario();
+        actualizarPillsDiaActual();
+      });
+    });
+
+    function init() {
+      cargarFormulario({ fecha: hoyISO() });
+      cargarPorFecha(hoyISO());
+      refreshAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>
